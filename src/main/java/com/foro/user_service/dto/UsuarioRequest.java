@@ -18,7 +18,7 @@ public record UsuarioRequest(
         @Size(max = 150, message = "El email no puede superar 150 caracteres")
         String email,
 
-        @NotBlank(message = "La contraseña es obligatoria")
+        // Obligatoria al registrarse; al editar es opcional (si no se envia, se mantiene la actual)
         @Size(min = 8, max = 64, message = "La contraseña debe tener entre 8 y 64 caracteres")
         String password,
 

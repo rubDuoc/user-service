@@ -1,9 +1,13 @@
 package com.foro.user_service.controller;
 
 import com.foro.user_service.dto.LoginRequest;
+import com.foro.user_service.dto.RecuperacionResponse;
+import com.foro.user_service.dto.RecuperarRequest;
+import com.foro.user_service.dto.RestablecerRequest;
 import com.foro.user_service.dto.UsuarioRequest;
 import com.foro.user_service.dto.UsuarioResponse;
 import com.foro.user_service.model.Rol;
+import com.foro.user_service.service.RecuperacionService;
 import com.foro.user_service.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -20,9 +24,11 @@ public class UsuarioController {
     public static final String USUARIO_HEADER = "X-Usuario-Id";
 
     private final UsuarioService usuarioService;
+    private final RecuperacionService recuperacionService;
 
-    public UsuarioController(UsuarioService usuarioService) {
+    public UsuarioController(UsuarioService usuarioService, RecuperacionService recuperacionService) {
         this.usuarioService = usuarioService;
+        this.recuperacionService = recuperacionService;
     }
 
     @GetMapping
@@ -59,6 +65,19 @@ public class UsuarioController {
     @PostMapping("/login")
     public UsuarioResponse login(@Valid @RequestBody LoginRequest request) {
         return usuarioService.login(request);
+    }
+
+    // Recuperar contraseña, paso 1: genera un codigo de 6 digitos para el correo (404 si no existe la cuenta)
+    @PostMapping("/recuperar")
+    public RecuperacionResponse recuperar(@Valid @RequestBody RecuperarRequest request) {
+        return recuperacionService.generarCodigo(request.email());
+    }
+
+    // Paso 2: con el codigo vigente se define la nueva contraseña (400 si el codigo no es correcto o expiro)
+    @PostMapping("/restablecer")
+    public ResponseEntity<Void> restablecer(@Valid @RequestBody RestablecerRequest request) {
+        recuperacionService.restablecer(request);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/rol/{rol}")

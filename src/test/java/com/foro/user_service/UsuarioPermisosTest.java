@@ -2,6 +2,7 @@ package com.foro.user_service;
 
 import com.foro.user_service.dto.UsuarioRequest;
 import com.foro.user_service.exception.AccesoDenegadoException;
+import com.foro.user_service.exception.DatoInvalidoException;
 import com.foro.user_service.model.Rol;
 import com.foro.user_service.model.Usuario;
 import com.foro.user_service.repository.UsuarioRepository;
@@ -79,6 +80,15 @@ class UsuarioPermisosTest {
     @Test
     void unActorInexistenteNoTienePermisos() {
         assertThatThrownBy(() -> service.eliminar(3L, 999L)).isInstanceOf(AccesoDenegadoException.class);
+    }
+
+    @Test
+    void alEditarSinContrasenaSeMantieneLaActual() {
+        UsuarioRequest sinClave = new UsuarioRequest("juan_gamer", "juan_gamer@correo.cl", null, "Juan Perez", null);
+        service.actualizar(4L, sinClave, 4L);
+        assertThat(juan.getPassword()).isEqualTo("hash");
+        UsuarioRequest sinClaveRegistro = new UsuarioRequest("otro", "otro@correo.cl", " ", "Otro", null);
+        assertThatThrownBy(() -> service.crear(sinClaveRegistro, null)).isInstanceOf(DatoInvalidoException.class);
     }
 
     private static UsuarioRequest request(String username, Rol rol) {

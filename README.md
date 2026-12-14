@@ -32,8 +32,13 @@ El header **`X-Usuario-Id`** indica qué usuario realiza la operación.
 | PUT | `/api/usuarios/{id}` | Modificar usuario (header `X-Usuario-Id`) |
 | DELETE | `/api/usuarios/{id}` | Eliminar usuario (header `X-Usuario-Id`, solo ADMIN) |
 | POST | `/api/usuarios/login` | Inicio de sesión (401 si las credenciales son incorrectas) |
+| POST | `/api/usuarios/recuperar` | Recuperar contraseña, paso 1: genera un código de 6 dígitos para el correo (404 si no existe la cuenta) |
+| POST | `/api/usuarios/restablecer` | Paso 2: nueva contraseña con el código vigente (10 minutos, un solo uso; 400 si es incorrecto) |
 | GET | `/api/usuarios/rol/{rol}` | Usuarios por rol (`USUARIO` o `ADMIN`) |
 | GET | `/api/usuarios/buscar?nombre=` | Buscar por nombre |
+
+Al editar, `password` es opcional: si no se envía, se mantiene la contraseña actual.
+Como el sistema no tiene servidor de correo, `/recuperar` devuelve el código en la respuesta (simula el correo).
 
 Errores en JSON: 400 (validación, header o parámetro faltante), 401, 403, 404, 409 y 500.
 

@@ -5,6 +5,7 @@ import com.foro.user_service.dto.UsuarioRequest;
 import com.foro.user_service.dto.UsuarioResponse;
 import com.foro.user_service.exception.AccesoDenegadoException;
 import com.foro.user_service.exception.ConflictoException;
+import com.foro.user_service.exception.DatoInvalidoException;
 import com.foro.user_service.exception.CredencialesInvalidasException;
 import com.foro.user_service.exception.RecursoNoEncontradoException;
 import com.foro.user_service.model.Rol;
@@ -51,6 +52,9 @@ public class UsuarioServiceImpl implements UsuarioService {
         }
         if (usuarioRepository.existsByEmail(request.email())) {
             throw new ConflictoException("El email '" + request.email() + "' ya esta registrado");
+        }
+        if (request.password() == null || request.password().isBlank()) {
+            throw new DatoInvalidoException("La contraseña es obligatoria");
         }
         Usuario usuario = new Usuario();
         copiarDatos(request, usuario);
@@ -136,7 +140,9 @@ public class UsuarioServiceImpl implements UsuarioService {
     private void copiarDatos(UsuarioRequest request, Usuario usuario) {
         usuario.setUsername(request.username());
         usuario.setEmail(request.email());
-        usuario.setPassword(passwordEncoder.encode(request.password()));
+        if (request.password() != null && !request.password().isBlank()) {
+            usuario.setPassword(passwordEncoder.encode(request.password()));
+        }
         usuario.setNombre(request.nombre());
     }
 }
