@@ -37,6 +37,11 @@ public class GlobalExceptionHandler {
         return respuesta(HttpStatus.UNAUTHORIZED, ex.getMessage(), null);
     }
 
+    @ExceptionHandler(DatoInvalidoException.class)
+    public ResponseEntity<ErrorResponse> datoInvalido(DatoInvalidoException ex) {
+        return respuesta(HttpStatus.BAD_REQUEST, ex.getMessage(), null);
+    }
+
     @ExceptionHandler(AccesoDenegadoException.class)
     public ResponseEntity<ErrorResponse> accesoDenegado(AccesoDenegadoException ex) {
         return respuesta(HttpStatus.FORBIDDEN, ex.getMessage(), null);
